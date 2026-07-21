@@ -24,3 +24,9 @@ pgdata/
 # frontend (Человек B)
 node_modules/
 frontend/dist/
+
+# Claude Code — локальные файлы и память (не коммитим в общий репо)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+MEMORY.md
