@@ -1,0 +1,18 @@
+# PostgreSQL для локальной разработки BHS AI.
+# Поднять: docker compose up -d db
+# Схема+сиды: python -m scripts.init_db  (из backend/, см. README)
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: bhs
+      POSTGRES_USER: bhs
+      POSTGRES_PASSWORD: bhs
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bhs -d bhs"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes: { pgdata: {} }

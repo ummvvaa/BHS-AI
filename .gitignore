@@ -1,0 +1,26 @@
+# окружение / секреты
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# db
+pgdata/
+
+# редакторы / ос
+.vscode/
+.idea/
+.DS_Store
+
+# frontend (Человек B)
+node_modules/
+frontend/dist/
