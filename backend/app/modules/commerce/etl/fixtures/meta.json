@@ -1,0 +1,8 @@
+{
+  "_note": "Образец payload Meta Ads (insights по кампании за день). Реальный клиент отдаёт ту же форму через list_insights. campaign_id → dim_campaign.external_id; utm_campaign связывает кампанию со сделками AmoCRM.",
+  "insights": [
+    {"campaign_id": "camp_meta_001", "campaign_name": "Summer 2026 — приём", "utm_campaign": "summer_2026", "date": "2026-07-02", "spend": 250000, "impressions": 40000, "clicks": 800,  "leads": 3},
+    {"campaign_id": "camp_meta_001", "campaign_name": "Summer 2026 — приём", "utm_campaign": "summer_2026", "date": "2026-07-05", "spend": 300000, "impressions": 48000, "clicks": 950,  "leads": 4},
+    {"campaign_id": "camp_meta_001", "campaign_name": "Summer 2026 — приём", "utm_campaign": "summer_2026", "date": "2026-07-09", "spend": 350000, "impressions": 52000, "clicks": 1000, "leads": 5}
+  ]
+}
