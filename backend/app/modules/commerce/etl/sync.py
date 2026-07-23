@@ -151,11 +151,21 @@ def _sync_amocrm_entities(report: SyncReport, *, full: bool, reconcile: bool) ->
         report.entities[adapter.name] = result
 
 
-def _sync_meta(report: SyncReport) -> None:
-    """Шаг 3: Meta Ads. Падение здесь не должно ронять синк amoCRM."""
+def _sync_meta(report: SyncReport, *, full: bool = False) -> None:
+    """Шаг 3: Meta Ads. Падение здесь не должно ронять синк amoCRM.
+
+    Окно: обычно перезапрашиваем короткий хвост (Meta доуточняет статистику
+    задним числом). Но при --full — от границы окна MVP: иначе на чистой базе в
+    raw осядет лишь последняя неделя, и расход за начало периода пропадёт (raw
+    Meta накапливается только между инкрементами, при полном прогоне копить
+    нечего). Именно так на первом чистом rebuild терялся расход за начало июля.
+    """
     until = dt.date.today()
-    since = max(commerce_settings.amocrm_since,
-                until - dt.timedelta(days=commerce_settings.meta_lookback_days))
+    if full:
+        since = commerce_settings.amocrm_since
+    else:
+        since = max(commerce_settings.amocrm_since,
+                    until - dt.timedelta(days=commerce_settings.meta_lookback_days))
     try:
         with engine.begin() as conn:
             report.meta_counts = meta.sync_window(conn, since, until)
@@ -224,7 +234,7 @@ def run(*, full: bool = False, snapshot: bool = False,
         except _SourceSyncFailed:
             pass   # уже записано в отчёт и в ленту; прогон продолжается
 
-        _sync_meta(report)
+        _sync_meta(report, full=full)
         _transform(report, snapshot=snapshot)
 
     _check_token(report)
