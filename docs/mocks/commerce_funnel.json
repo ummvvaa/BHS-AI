@@ -1,0 +1,153 @@
+{
+  "stages": [
+    {
+      "stage": "Неразобранное",
+      "count": 0,
+      "conv_pct": 0.0,
+      "avg_days_in_stage": 0.0,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Новая заявка",
+      "count": 4370,
+      "conv_pct": 100.0,
+      "avg_days_in_stage": 0.7,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "НДЗ",
+      "count": 2996,
+      "conv_pct": 68.6,
+      "avg_days_in_stage": 8.7,
+      "current_count": 664,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Перезвон",
+      "count": 2274,
+      "conv_pct": 52.0,
+      "avg_days_in_stage": 10.4,
+      "current_count": 572,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Квалифицирован",
+      "count": 1078,
+      "conv_pct": 24.7,
+      "avg_days_in_stage": 12.1,
+      "current_count": 498,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча назначена",
+      "count": 334,
+      "conv_pct": 7.6,
+      "avg_days_in_stage": 5.6,
+      "current_count": 77,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча подтверждена",
+      "count": 104,
+      "conv_pct": 2.4,
+      "avg_days_in_stage": 2.1,
+      "current_count": 4,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Переназначить встречу",
+      "count": 133,
+      "conv_pct": 3.0,
+      "avg_days_in_stage": 8.6,
+      "current_count": 27,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча проведена/КП",
+      "count": 126,
+      "conv_pct": 2.9,
+      "avg_days_in_stage": 3.9,
+      "current_count": 33,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "БЫЛ НА ДОД",
+      "count": 18,
+      "conv_pct": 0.4,
+      "avg_days_in_stage": 2.1,
+      "current_count": 17,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Игнор после встречи",
+      "count": 5,
+      "conv_pct": 0.1,
+      "avg_days_in_stage": 0.9,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Принимает решение/ДОЖИМ",
+      "count": 192,
+      "conv_pct": 4.4,
+      "avg_days_in_stage": 7.8,
+      "current_count": 56,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Договор отправлен",
+      "count": 45,
+      "conv_pct": 1.0,
+      "avg_days_in_stage": 4.0,
+      "current_count": 6,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Предоплата",
+      "count": 34,
+      "conv_pct": 0.8,
+      "avg_days_in_stage": 6.6,
+      "current_count": 17,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Успешно реализовано",
+      "count": 102,
+      "conv_pct": 2.3,
+      "avg_days_in_stage": 24.1,
+      "current_count": 124,
+      "is_won": true,
+      "is_lost": false
+    },
+    {
+      "stage": "Закрыто и не реализовано",
+      "count": 5678,
+      "conv_pct": 129.9,
+      "avg_days_in_stage": 14.6,
+      "current_count": 6260,
+      "is_won": false,
+      "is_lost": true
+    }
+  ],
+  "basis": "entered",
+  "period": {
+    "from": "2026-06-01",
+    "to": "2026-07-31"
+  }
+}

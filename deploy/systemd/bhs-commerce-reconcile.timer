@@ -1,0 +1,10 @@
+[Unit]
+Description=BHS AI — сверка удалений (03:30, минимум нагрузки на API)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

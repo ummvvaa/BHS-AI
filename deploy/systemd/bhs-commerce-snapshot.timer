@@ -1,0 +1,12 @@
+[Unit]
+Description=BHS AI — снимок открытых сделок (23:55, до смены суток)
+
+[Timer]
+# 23:55 по времени сервера: снимок должен лечь в ТЕКУЩИЕ сутки, иначе ретро-правка
+# бюджета в amoCRM перепишет историю задним числом.
+OnCalendar=*-*-* 23:55:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

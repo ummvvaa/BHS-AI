@@ -12,12 +12,14 @@ dependencies = [
     "pydantic-settings>=2.3",
     "pyjwt>=2.8",
     "bcrypt>=4.1",
+    # Рантайм-зависимость ETL коммерции (amoCRM, Meta Ads, курс НБ РК), а не
+    # только тестов: до Промпта 01 v3 httpx стоял в dev и синк падал на импорте.
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.2",
-    "httpx>=0.27",
 ]
 
 [tool.setuptools.packages.find]

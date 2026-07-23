@@ -30,3 +30,8 @@ frontend/dist/
 CLAUDE.md
 CLAUDE.local.md
 MEMORY.md
+commerce_campaigns.csv
+untagged_leads.csv
+.env.bak
+*.bak
+won_incomplete.csv

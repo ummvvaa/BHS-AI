@@ -20,14 +20,19 @@ import psycopg
 
 from app.config import settings
 from app.core.security import hash_password
+from scripts.migrate import apply_migrations
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MIGRATIONS_DIR = REPO_ROOT / "migrations"
 SEEDS_DIR = REPO_ROOT / "seeds"
 
-# Порядок важен.
-MIGRATION_FILES = ["001_init.sql", "002_fct_plan.sql"]
-SEED_FILES = ["seed_dim_date.sql", "seed_dim_class.sql", "seed_plans.sql"]
+# Порядок важен. Миграции больше здесь не перечисляются — их применяет
+# scripts/migrate.py с учётом в etl.schema_migrations (см. его docstring).
+SEED_FILES = [
+    "seed_dim_date.sql",
+    "seed_dim_class.sql",
+    "seed_plans.sql",
+    "seed_commerce_tags.sql",
+]
 
 # Демо-пользователи (по одному на роль). Пароль — общий, из SEED_PASSWORD.
 DEMO_USERS = [
@@ -37,7 +42,7 @@ DEMO_USERS = [
     ("legal",      "legal",      "Юрист (юр/безопасность)"),
 ]
 
-SCHEMAS = ("raw", "core", "app", "legal")
+SCHEMAS = ("raw", "core", "app", "legal", "stg", "mart", "etl", "commerce")
 
 
 def _dsn() -> str:
@@ -49,15 +54,6 @@ def _apply_sql_file(conn: psycopg.Connection, path: Path) -> None:
     sql = path.read_text(encoding="utf-8")
     conn.execute(sql)  # без параметров → простой протокол, много стейтментов OK
     print(f"  ✓ {path.name}")
-
-
-def _already_initialized(conn: psycopg.Connection) -> bool:
-    # Грубый признак «схема накатана». Ограничение: если позже появится 003_*.sql,
-    # на УЖЕ инициализированной БД без --reset миграции пропустятся целиком.
-    # Для MVP путь — `--reset` (мигратор без Alembic). Появится 003 — заводим
-    # таблицу учёта применённых миграций.
-    row = conn.execute("SELECT to_regclass('core.dim_class')").fetchone()
-    return row is not None and row[0] is not None
 
 
 def _drop_schemas(conn: psycopg.Connection) -> None:
@@ -92,14 +88,8 @@ def main() -> int:
             print("Reset:")
             _drop_schemas(conn)
 
-        initialized = _already_initialized(conn)
-
-        if initialized and not args.reset:
-            print("Схема уже существует — применяю только сиды.")
-        else:
-            print("Миграции:")
-            for name in MIGRATION_FILES:
-                _apply_sql_file(conn, MIGRATIONS_DIR / name)
+        print("Миграции:")
+        apply_migrations(conn)
 
         print("Сиды:")
         for name in SEED_FILES:

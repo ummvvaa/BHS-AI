@@ -1,0 +1,11 @@
+[Unit]
+Description=BHS AI — суточный снимок открытых сделок коммерции
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=bhs
+WorkingDirectory=/opt/bhs-ai/backend
+EnvironmentFile=/opt/bhs-ai/.env
+ExecStart=/opt/bhs-ai/backend/.venv/bin/python -m scripts.run_etl --snapshot
+TimeoutStartSec=45min

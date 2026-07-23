@@ -25,10 +25,15 @@ from app.config import settings
 
 # pool_pre_ping — переживаем разрыв соединения (docker db рестартовал и т.п.).
 # future=True — семантика SQLAlchemy 2.0.
+# connect_args timezone — сессия БД в таймзоне приложения (Asia/Almaty): чтобы
+#   '::date'-бакетирование timestamptz в запросах совпадало с МЕСТНЫМ днём (период
+#   считается локально). Иначе near-midnight записи попадают не в тот день. Решение
+#   decisions.md: «хранение в UTC, но день/месяц — местные».
 engine: Engine = create_engine(
     settings.database_url,
     pool_pre_ping=True,
     future=True,
+    connect_args={"options": f"-c timezone={settings.app_tz}"},
 )
 
 
@@ -74,8 +79,14 @@ def execute(
     sql: str,
     params: Mapping[str, Any] | Sequence[Mapping[str, Any]] | None = None,
 ) -> None:
-    """Выполнить запрос без возврата строк (INSERT/UPDATE, в т.ч. executemany)."""
-    conn.execute(text(sql), params or {})
+    """Выполнить запрос без возврата строк (INSERT/UPDATE, в т.ч. executemany).
+
+    Пустой список параметров (executemany без строк) → no-op: иначе `[] or {}`
+    выродилось бы в один execute с несвязанными плейсхолдерами и упало бы.
+    """
+    if isinstance(params, (list, tuple)) and not params:
+        return
+    conn.execute(text(sql), params if params is not None else {})
 
 
 def ping() -> bool:

@@ -19,9 +19,8 @@ from importlib import import_module
 
 from fastapi import APIRouter
 
-# Модули отделов, монтируемые под /api. Пусто на этапе ядра — commerce/finance/
-# legal добавляются своими промптами.
-MODULE_NAMES: list[str] = []
+# Модули отделов, монтируемые под /api. commerce — Промпт 01; finance/legal позже.
+MODULE_NAMES: list[str] = ["commerce"]
 
 
 def get_module_routers() -> list[APIRouter]:
