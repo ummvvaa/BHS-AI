@@ -91,7 +91,7 @@ _CLASS_JOIN = """
 _UPSERT_STUDENTS = f"""
 INSERT INTO core.dim_student (full_name, parent_contact_id, class_id, academic_year,
                               status, enrolled_at, amocrm_lead_id)
-SELECT l.name,
+SELECT COALESCE(NULLIF(l.student_name_raw, ''), l.name),
        cei.contact_id,
        cls.id,
        (SELECT c.academic_year FROM core.dim_class c WHERE c.id = cls.id),

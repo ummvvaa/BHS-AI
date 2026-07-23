@@ -49,6 +49,7 @@ FIELD_UTM_REFERRER = 634097     # «utm_referrer» (fallback)
 FIELD_CLASS = 742681            # select «Класс» (1..12, «колледж»)
 FIELD_LANGUAGE = 827716         # select «Язык обучения» (Казахский | Русский)
 FIELD_PRODUCT = 827718          # select «Продукт» (Школа BHS | Лагерь …)
+FIELD_STUDENT_NAME = 827726     # text «ФИО ученика» (обязательно у школьной успешки)
 # Причину отказа на этом аккаунте ведут кастомным полем, а не штатным
 # loss_reason_id: без него ВСЕ отказы читались бы как «не указано».
 FIELD_LOSS_REASON = 826663      # select «Причина отказа»
@@ -132,7 +133,7 @@ INSERT INTO stg.leads (
     created_at, updated_at, closed_at, loss_reason_id, loss_reason,
     main_contact_id, qual_status,
     utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer,
-    class_raw, language_raw, product_raw, source_raw)
+    class_raw, language_raw, product_raw, source_raw, student_name_raw)
 SELECT
     l.id,
     COALESCE(l.payload->>'name', ''),
@@ -175,7 +176,8 @@ SELECT
     COALESCE(cf.class_raw, ''),
     COALESCE(cf.language_raw, ''),
     COALESCE(cf.product_raw, ''),
-    COALESCE(cf.source_raw, '')
+    COALESCE(cf.source_raw, ''),
+    COALESCE(cf.student_name_raw, '')
   FROM raw.amocrm_leads l
   LEFT JOIN stg.statuses s
          ON s.pipeline_id = etl.to_bigint(l.payload->>'pipeline_id')
@@ -198,7 +200,8 @@ SELECT
         max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_LANGUAGE}     THEN cfv->'values'->0->>'value' END) AS language_raw,
         max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_PRODUCT}      THEN cfv->'values'->0->>'value' END) AS product_raw,
         max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_LOSS_REASON}  THEN cfv->'values'->0->>'value' END) AS loss_reason_custom,
-        max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_SOURCE}       THEN cfv->'values'->0->>'value' END) AS source_raw
+        max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_SOURCE}       THEN cfv->'values'->0->>'value' END) AS source_raw,
+        max(CASE WHEN etl.to_bigint(cfv->>'field_id') = {FIELD_STUDENT_NAME} THEN cfv->'values'->0->>'value' END) AS student_name_raw
       FROM jsonb_array_elements(
              CASE WHEN jsonb_typeof(l.payload->'custom_fields_values') = 'array'
                   THEN l.payload->'custom_fields_values' ELSE '[]'::jsonb END) cfv

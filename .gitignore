@@ -34,3 +34,4 @@ commerce_campaigns.csv
 untagged_leads.csv
 .env.bak
 *.bak
+won_incomplete.csv
