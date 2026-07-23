@@ -1,0 +1,16 @@
+{
+  "licenses": [
+    {
+      "title": "Санпид",
+      "valid_until": "2026-08-03",
+      "days_left": 14,
+      "status": "expiring"
+    },
+    {
+      "title": "Образовательная",
+      "valid_until": "2028-01-01",
+      "days_left": 530,
+      "status": "ok"
+    }
+  ]
+}

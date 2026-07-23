@@ -1,0 +1,17 @@
+{
+  "income": { "plan": 45000000, "fact": 38200000 },
+  "expense": { "plan": 30000000, "fact": 28900000 },
+  "profit": 9300000,
+  "receivables": { "amount": 6400000, "families": 14 },
+  "by_category": {
+    "income": [
+      { "category": "Оплата обучения", "amount": 36000000 },
+      { "category": "Вступ. взнос", "amount": 2200000 }
+    ],
+    "expense": [
+      { "category": "ФОТ", "amount": 15000000 },
+      { "category": "Аренда", "amount": 6000000 },
+      { "category": "Реклама", "amount": 2100000 }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "answer": "В 8-х классах 3 семьи с задолженностью на 1 140 000 ₸.",
+  "data": {
+    "type": "table",
+    "rows": [
+      { "class": "8 «Каз»", "families": 2, "debt_amount": 760000 },
+      { "class": "8 «Рус»", "families": 1, "debt_amount": 380000 }
+    ]
+  },
+  "sources": ["core.fct_payment_schedule", "core.dim_student"]
+}

@@ -1,0 +1,18 @@
+{
+  "reasons": [
+    {
+      "reason": "Недозвон (больше 5 дней)",
+      "count": 689,
+      "pct": 20.1,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Дорого",
+      "count": 420,
+      "pct": 12.3,
+      "revenue_lost": 1250000.0
+    }
+  ],
+  "basis": "closed",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}

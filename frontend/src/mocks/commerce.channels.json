@@ -1,0 +1,57 @@
+{
+  "channels": [
+    {
+      "code": "target_whatsapp",
+      "title": "Таргет / WhatsApp",
+      "leads": 1347,
+      "contracts": 7,
+      "conversion_pct": 0.5,
+      "spend": 2924081.9,
+      "cac": 417725.99,
+      "verdict": "expensive",
+      "spend_usd": 6210.36,
+      "qual": 189,
+      "disqual": 115,
+      "other_product": 1,
+      "revenue_cohort": 1655000.0,
+      "roas": 0.57,
+      "deals_closed": 1460,
+      "deals_won_closed": 16,
+      "revenue_closed": 11341000.0
+    }
+  ],
+  "basis": "created_cohort",
+  "sales_closed": {
+    "basis": "closed",
+    "school": { "deals": 54, "revenue": 40044000.0 },
+    "other_products": {
+      "deals": 5,
+      "revenue": 790001.0,
+      "by_product": [
+        {
+          "product": "Лагерь BHS: английский",
+          "deals": 5,
+          "revenue": 790001.0
+        }
+      ]
+    },
+    "unclassified": { "deals": 0, "revenue": 0 },
+    "period": { "from": "2026-07-01", "to": "2026-07-22" }
+  },
+  "spend_invariant": {
+    "total_usd": 12113.31,
+    "total_kzt": 5706216.35,
+    "allocated_usd": 12113.31,
+    "allocated_kzt": 5706216.36,
+    "unallocated_usd": 0.0,
+    "unallocated_kzt": 0.0,
+    "camp_usd": 784.84,
+    "unclassified_usd": 0.0,
+    "account_total_usd": 12898.07,
+    "reconciliation_diff_usd": -0.08,
+    "impressions": 1729455,
+    "clicks": 46161
+  },
+  "fx_note": null,
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}

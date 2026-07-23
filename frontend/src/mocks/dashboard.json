@@ -1,0 +1,97 @@
+{
+  "period": { "from": "2026-07-01", "to": "2026-07-31" },
+  "occupancy": {
+    "enrolled": 620,
+    "capacity": 800,
+    "percent": 77.5,
+    "target": 800,
+    "matrix": [
+      {
+        "grade": 8,
+        "stream": "kaz",
+        "enrolled": 95,
+        "capacity": 100
+      },
+      {
+        "grade": 8,
+        "stream": "rus",
+        "enrolled": 88,
+        "capacity": 100
+      },
+      {
+        "grade": 9,
+        "stream": "kaz",
+        "enrolled": 92,
+        "capacity": 100
+      },
+      {
+        "grade": 9,
+        "stream": "rus",
+        "enrolled": 80,
+        "capacity": 100
+      },
+      {
+        "grade": 10,
+        "stream": "kaz",
+        "enrolled": 90,
+        "capacity": 100
+      },
+      {
+        "grade": 10,
+        "stream": "rus",
+        "enrolled": 60,
+        "capacity": 100
+      },
+      {
+        "grade": 11,
+        "stream": "kaz",
+        "enrolled": 60,
+        "capacity": 100
+      },
+      {
+        "grade": 11,
+        "stream": "rus",
+        "enrolled": 55,
+        "capacity": 100
+      }
+    ]
+  },
+  "kpis": {
+    "income": { "plan": 45000000, "fact": 38200000, "currency": "KZT" },
+    "receivables": { "amount": 6400000, "families": 14 },
+    "new_leads": { "count": 132, "delta_pct": 12.5 },
+    "conversion": { "lead_to_contract_pct": 18.2 },
+    "ad_spend": { "amount": 2100000, "cac": 47000 }
+  },
+  "funnel": [
+    { "stage": "Лид", "count": 132, "conv_pct": 100 },
+    { "stage": "Квалификация", "count": 86, "conv_pct": 65 },
+    { "stage": "Встреча", "count": 54, "conv_pct": 63 },
+    { "stage": "Договор", "count": 31, "conv_pct": 57 },
+    { "stage": "Оплата", "count": 24, "conv_pct": 77 }
+  ],
+  "revenue_chart": [
+    { "date": "2026-07-01", "plan": 1500000, "fact": 1200000 },
+    { "date": "2026-07-08", "plan": 1500000, "fact": 1650000 }
+  ],
+  "alerts": [
+    {
+      "type": "overdue_payment",
+      "severity": "high",
+      "title": "3 семьи с просрочкой > 7 дней",
+      "count": 3
+    },
+    {
+      "type": "cold_lead",
+      "severity": "medium",
+      "title": "5 лидов без ответа > 4ч",
+      "count": 5
+    },
+    {
+      "type": "contract_signing",
+      "severity": "low",
+      "title": "2 договора на подписи",
+      "count": 2
+    }
+  ]
+}

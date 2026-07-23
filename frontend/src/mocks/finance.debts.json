@@ -1,0 +1,18 @@
+{
+  "debts": [
+    {
+      "student": "Ученик А.",
+      "parent": "+77021234505",
+      "amount": 380000,
+      "days_overdue": 12,
+      "reminder_status": "sent"
+    },
+    {
+      "student": "Ученик В.",
+      "parent": "+77017654344",
+      "amount": 760000,
+      "days_overdue": 3,
+      "reminder_status": "pending"
+    }
+  ]
+}

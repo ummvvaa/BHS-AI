@@ -1,0 +1,24 @@
+{
+  "stages": [
+    {
+      "stage": "Новая заявка",
+      "count": 1628,
+      "conv_pct": 100.0,
+      "avg_days_in_stage": 0.4,
+      "current_count": 312,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Квалифицирован",
+      "count": 454,
+      "conv_pct": 27.9,
+      "avg_days_in_stage": 6.2,
+      "current_count": 88,
+      "is_won": false,
+      "is_lost": false
+    }
+  ],
+  "basis": "entered",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}

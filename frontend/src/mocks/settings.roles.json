@@ -1,0 +1,11 @@
+{
+  "roles": [
+    {
+      "role": "owner",
+      "modules": ["dashboard", "commerce", "finance", "legal", "settings"]
+    },
+    { "role": "commercial", "modules": ["dashboard", "commerce"] },
+    { "role": "finance", "modules": ["dashboard", "finance"] },
+    { "role": "legal", "modules": ["dashboard", "legal"] }
+  ]
+}

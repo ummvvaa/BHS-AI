@@ -1,0 +1,15 @@
+{
+  "managers": [
+    {
+      "name": "Менеджер А",
+      "deals": 394,
+      "won": 4,
+      "conversion_pct": 1.0,
+      "avg_response_min": null,
+      "lost": 118,
+      "revenue": 2900000.0
+    }
+  ],
+  "basis": "created_cohort",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}
