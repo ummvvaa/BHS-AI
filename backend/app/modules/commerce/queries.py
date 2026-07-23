@@ -304,6 +304,31 @@ SELECT COALESCE(NULLIF(l.manager_name, ''), 'не назначен')       AS na
  ORDER BY count(*) FILTER (WHERE l.is_won) DESC, count(*) DESC
 """
 
+# ── Данные к дозаполнению: школьные успешки с пустыми обязательными полями ──
+# Комдир видит список и раздаёт поручения. Каждый прогон ETL пересобирает stg —
+# карточка, исправленная в amoCRM, уходит из списка на ближайшем часовом синке.
+# Обязательные поля успешки: класс (8–11), язык обучения, ФИО ученика.
+INCOMPLETE_WON = """
+SELECT l.lead_id,
+       replace(p.name, ' (архив)', '')                  AS pipeline,
+       l.price::float                                    AS amount,
+       COALESCE(NULLIF(l.manager_name, ''), 'не назначен') AS manager,
+       (l.closed_at AT TIME ZONE 'Asia/Almaty')::date    AS closed_at,
+       (l.class_raw = '' OR l.class_raw !~ '^(8|9|10|11)$')          AS missing_class,
+       (lower(l.language_raw) NOT IN ('казахский', 'русский'))       AS missing_language,
+       (l.student_name_raw = '')                                     AS missing_student_name
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+  JOIN stg.pipelines p ON p.pipeline_id = l.pipeline_id
+ WHERE ss.is_school_won
+   AND l.closed_at >= :date_from
+   AND l.closed_at <  (CAST(:date_to AS date) + 1)
+   AND (l.class_raw = '' OR l.class_raw !~ '^(8|9|10|11)$'
+        OR lower(l.language_raw) NOT IN ('казахский', 'русский')
+        OR l.student_name_raw = '')
+ ORDER BY l.price DESC, l.lead_id
+"""
+
 # ── Дашборд ─────────────────────────────────────────────────────────────────
 # Когорта периода и такая же когорта предыдущего периода равной длины (для
 # delta_pct), плюс выигранные из когорты.

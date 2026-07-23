@@ -1,4 +1,4 @@
-# BHS AI — API-контракт (v1.4)
+# BHS AI — API-контракт (v1.5)
 
 Это **договор** между Человеком A (бэкенд) и Человеком B (фронтенд). Если оба его
 уважают, склейка в конце тривиальна. Меняете формат ответа эндпоинта — сразу
@@ -92,7 +92,7 @@
 | `kpis.new_leads`, `kpis.conversion`, `kpis.ad_spend` | ✓ | ✓ | — | — |
 | `funnel` | ✓ | ✓ | — | — |
 | `revenue_chart` | ✓ | — | ✓ | — |
-| `alerts` | все | `cold_lead` | `overdue_payment` | `contract_signing`, `license` |
+| `alerts` | все | `cold_lead`, `incomplete_deal` | `overdue_payment` | `contract_signing`, `license` |
 
 ► `occupancy.target` = `sum(dim_class.capacity) = 800` — это **НЕ план** (решение №1).
 `occupancy` считает ядро (решение №3); `kpis`/`funnel`/`revenue_chart`/`alerts` — модули.
@@ -274,6 +274,28 @@
 }
 ```
 ► `avg_response_min` = `null` до подключения Wazzup (см. ниже).
+
+### `GET /api/commerce/data-quality?from=&to=`
+Оплаченные школьные сделки с пустыми ОБЯЗАТЕЛЬНЫМИ полами (класс 8–11, язык
+обучения, ФИО ученика). Список для **коммерческого директора**: по нему он
+раздаёт поручения заполнить карточки. Список ЖИВОЙ — часовой синк убирает
+исправленную сделку сам, отдельной проверки не нужно (`checked_at` = время
+последнего успешного синка). Период — по дате закрытия.
+```json
+{
+  "incomplete_won": [
+    { "lead_id": 24167579, "url": "https://<subdomain>.amocrm.ru/leads/detail/24167579",
+      "pipeline": "ДОД 29.06", "amount": 350000, "manager": "Балнур",
+      "closed_at": "2026-06-29", "missing": ["ФИО ученика"] }
+  ],
+  "count": 7,
+  "checked_at": "2026-07-23T12:35:39Z",
+  "period": { "from": "2026-06-01", "to": "2026-07-31" }
+}
+```
+► `missing[]` — какие поля пусты: «класс» · «язык обучения» · «ФИО ученика».
+► Тот же счётчик приходит в `/dashboard` алёртом типа `incomplete_deal` (роль
+`commercial`), чтобы комдир видел проблему сразу на дашборде; детали — здесь.
 
 ### `GET /api/commerce/response-time?from=&to=`
 Скорость первого ответа на лид (из Wazzup). **В MVP источник не подключён:**

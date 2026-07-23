@@ -365,6 +365,46 @@ def response_time(conn: Connection, period: Period) -> dict[str, Any]:
     }
 
 
+# ── Данные к дозаполнению (для комдира) ─────────────────────────────────────
+
+def _amocrm_lead_url(lead_id: int) -> str | None:
+    """Прямая ссылка на карточку сделки — комдиру кликнуть и раздать поручение."""
+    base = commerce_settings.amocrm_base_url.rstrip("/")
+    return f"{base}/leads/detail/{lead_id}" if base else None
+
+
+def incomplete_won(conn: Connection, period: Period) -> dict[str, Any]:
+    """Школьные успешки с пустыми обязательными полями (класс/язык/ФИО ученика).
+
+    Список для коммерческого директора: по нему он раздаёт поручения заполнить
+    карточки. Список ЖИВОЙ — каждый часовой прогон ETL пересобирает stg, поэтому
+    исправленная в amoCRM сделка исчезает отсюда на ближайшем синке. Отдельной
+    крон-проверки не нужно: свежесть данных = свежесть последнего синка.
+    """
+    rows = fetch_all(conn, q.INCOMPLETE_WON, _period_params(period))
+    field_labels = {"missing_class": "класс", "missing_language": "язык обучения",
+                    "missing_student_name": "ФИО ученика"}
+
+    deals = []
+    for row in rows:
+        missing = [label for key, label in field_labels.items() if row[key]]
+        deals.append({
+            "lead_id": int(row["lead_id"]),
+            "url": _amocrm_lead_url(row["lead_id"]),
+            "pipeline": row["pipeline"],
+            "amount": round(row["amount"] or 0.0, 2),
+            "manager": row["manager"],
+            "closed_at": row["closed_at"].isoformat() if row["closed_at"] else None,
+            "missing": missing,
+        })
+    return {
+        "incomplete_won": deals,
+        "count": len(deals),
+        "checked_at": data_freshness(conn),   # когда данные последний раз обновлялись
+        "period": period.as_contract(),
+    }
+
+
 # ── Свежесть данных ─────────────────────────────────────────────────────────
 
 def data_freshness(conn: Connection) -> str | None:
@@ -406,15 +446,31 @@ def dashboard_funnel(conn: Connection, period: Period) -> list[dict[str, Any]]:
 
 
 def dashboard_alerts(conn: Connection, period: Period) -> list[dict[str, Any]]:
-    """Алерты коммерции: холодные лиды (тип cold_lead — ядро режет по роли)."""
+    """Алерты коммерции: холодные лиды и успешки с недозаполненными полями."""
+    alerts: list[dict[str, Any]] = []
+
     cold = int(fetch_val(conn, q.COLD_LEADS,
                          {**_period_params(period),
                           "cold_hours": commerce_settings.commerce_cold_lead_hours}) or 0)
-    if not cold:
-        return []
-    hours = commerce_settings.commerce_cold_lead_hours
-    return [{
-        "type": "cold_lead",
-        "count": cold,
-        "text": f"{cold} лидов без движения дольше {hours} ч",
-    }]
+    if cold:
+        hours = commerce_settings.commerce_cold_lead_hours
+        alerts.append({
+            "type": "cold_lead",
+            "count": cold,
+            "text": f"{cold} лидов без движения дольше {hours} ч",
+        })
+
+    # Успешки с пустыми обязательными полями — комдиру раздать поручения.
+    # Детальный список отдаёт GET /api/commerce/data-quality.
+    incomplete = int(fetch_val(
+        conn,
+        f"SELECT count(*) FROM ({q.INCOMPLETE_WON}) t",
+        _period_params(period)) or 0)
+    if incomplete:
+        alerts.append({
+            "type": "incomplete_deal",
+            "count": incomplete,
+            "text": f"{incomplete} оплаченных сделок без класса/языка/ФИО ученика",
+        })
+
+    return alerts

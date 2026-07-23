@@ -60,6 +60,17 @@ def managers(
     return service.managers(conn, period)
 
 
+@router.get("/data-quality")
+def data_quality(
+    conn: Connection = Depends(get_conn),
+    period: Period = Depends(get_period),
+    _: User = Depends(_commercial),
+) -> dict[str, Any]:
+    """Успешки с недозаполненными полями — комдир раздаёт поручения.
+    Список живой: часовой синк убирает исправленные карточки сам."""
+    return service.incomplete_won(conn, period)
+
+
 @router.get("/response-time")
 def response_time(
     conn: Connection = Depends(get_conn),

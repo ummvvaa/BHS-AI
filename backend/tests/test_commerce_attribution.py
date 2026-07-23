@@ -109,6 +109,44 @@ def test_creative_on_landing_comes_from_utm(conn):
     assert _attribution(conn, 900009)["creative"] == "кр-лендинг-01"
 
 
+def test_incomplete_won_flags_missing_fields(conn):
+    """Успешка с пустым ФИО/классом/языком попадает в список к дозаполнению."""
+    import datetime as dt
+
+    from app.core.schemas import Period
+    from app.modules.commerce.service import incomplete_won
+
+    # Школьная успешка в воронке скоупа (Отдел продаж), класс/язык есть, ФИО нет.
+    conn.execute(text(
+        "INSERT INTO stg.leads (lead_id, name, pipeline_id, status_id, is_closed, is_won, "
+        "price, closed_at, product_raw, class_raw, language_raw, student_name_raw) "
+        "VALUES (900100, 'тест', 10838130, 142, true, true, 100000, "
+        "'2026-07-10', 'Школа BHS', '9', 'Русский', '')"))
+    result = incomplete_won(conn, Period(date_from=dt.date(2026, 7, 1),
+                                         date_to=dt.date(2026, 7, 31)))
+    row = next((d for d in result["incomplete_won"] if d["lead_id"] == 900100), None)
+    assert row is not None
+    assert row["missing"] == ["ФИО ученика"]
+    assert "/leads/detail/900100" in (row["url"] or "")
+
+
+def test_complete_won_not_flagged(conn):
+    """Полностью заполненная успешка в список НЕ попадает."""
+    import datetime as dt
+
+    from app.core.schemas import Period
+    from app.modules.commerce.service import incomplete_won
+
+    conn.execute(text(
+        "INSERT INTO stg.leads (lead_id, name, pipeline_id, status_id, is_closed, is_won, "
+        "price, closed_at, product_raw, class_raw, language_raw, student_name_raw) "
+        "VALUES (900101, 'тест', 10838130, 142, true, true, 100000, "
+        "'2026-07-10', 'Школа BHS', '10', 'Казахский', 'Иванов Иван')"))
+    result = incomplete_won(conn, Period(date_from=dt.date(2026, 7, 1),
+                                         date_to=dt.date(2026, 7, 31)))
+    assert all(d["lead_id"] != 900101 for d in result["incomplete_won"])
+
+
 def test_targetolog_is_separate_dimension(conn):
     """Тег таргетолога не должен отбирать канал у канального тега."""
     _make_lead(conn, 900010, [(1, "tilda"), (20, "fb_lara")])

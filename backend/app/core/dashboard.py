@@ -44,6 +44,7 @@ _BLOCK_ROLES: dict[str, set[str]] = {
 _ALERT_TYPE_ROLES: dict[str, set[str]] = {
     "overdue_payment":  {Role.finance.value},
     "cold_lead":        {Role.commercial.value},
+    "incomplete_deal":  {Role.commercial.value},  # успешки без класса/языка/ФИО
     "contract_signing": {Role.legal.value},
     "license":          {Role.legal.value},  # тип алерта по контракту v1.1
 }
