@@ -1,97 +1,243 @@
 {
-  "period": { "from": "2026-07-01", "to": "2026-07-31" },
+  "period": {
+    "from": "2026-06-01",
+    "to": "2026-07-31"
+  },
   "occupancy": {
-    "enrolled": 620,
+    "enrolled": 129,
     "capacity": 800,
-    "percent": 77.5,
+    "percent": 16.1,
     "target": 800,
     "matrix": [
       {
         "grade": 8,
         "stream": "kaz",
-        "enrolled": 95,
+        "enrolled": 9,
         "capacity": 100
       },
       {
         "grade": 8,
         "stream": "rus",
-        "enrolled": 88,
+        "enrolled": 7,
         "capacity": 100
       },
       {
         "grade": 9,
         "stream": "kaz",
-        "enrolled": 92,
+        "enrolled": 19,
         "capacity": 100
       },
       {
         "grade": 9,
         "stream": "rus",
-        "enrolled": 80,
+        "enrolled": 7,
         "capacity": 100
       },
       {
         "grade": 10,
         "stream": "kaz",
-        "enrolled": 90,
+        "enrolled": 26,
         "capacity": 100
       },
       {
         "grade": 10,
         "stream": "rus",
-        "enrolled": 60,
+        "enrolled": 16,
         "capacity": 100
       },
       {
         "grade": 11,
         "stream": "kaz",
-        "enrolled": 60,
+        "enrolled": 35,
         "capacity": 100
       },
       {
         "grade": 11,
         "stream": "rus",
-        "enrolled": 55,
+        "enrolled": 10,
         "capacity": 100
       }
     ]
   },
   "kpis": {
-    "income": { "plan": 45000000, "fact": 38200000, "currency": "KZT" },
-    "receivables": { "amount": 6400000, "families": 14 },
-    "new_leads": { "count": 132, "delta_pct": 12.5 },
-    "conversion": { "lead_to_contract_pct": 18.2 },
-    "ad_spend": { "amount": 2100000, "cac": 47000 }
+    "new_leads": {
+      "count": 8184,
+      "delta_pct": 336.7
+    },
+    "conversion": {
+      "lead_to_contract_pct": 1.1
+    },
+    "ad_spend": {
+      "amount": 11852106.4,
+      "cac": 127442.0
+    },
+    "income": {
+      "plan": 0,
+      "fact": 0,
+      "currency": "KZT"
+    },
+    "receivables": {
+      "amount": 0,
+      "families": 0
+    }
   },
   "funnel": [
-    { "stage": "Лид", "count": 132, "conv_pct": 100 },
-    { "stage": "Квалификация", "count": 86, "conv_pct": 65 },
-    { "stage": "Встреча", "count": 54, "conv_pct": 63 },
-    { "stage": "Договор", "count": 31, "conv_pct": 57 },
-    { "stage": "Оплата", "count": 24, "conv_pct": 77 }
+    {
+      "stage": "Неразобранное",
+      "count": 0,
+      "conv_pct": 0.0,
+      "avg_days_in_stage": 0.0,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Новая заявка",
+      "count": 4370,
+      "conv_pct": 100.0,
+      "avg_days_in_stage": 0.7,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "НДЗ",
+      "count": 2996,
+      "conv_pct": 68.6,
+      "avg_days_in_stage": 8.7,
+      "current_count": 664,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Перезвон",
+      "count": 2274,
+      "conv_pct": 52.0,
+      "avg_days_in_stage": 10.4,
+      "current_count": 572,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Квалифицирован",
+      "count": 1078,
+      "conv_pct": 24.7,
+      "avg_days_in_stage": 12.1,
+      "current_count": 498,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча назначена",
+      "count": 334,
+      "conv_pct": 7.6,
+      "avg_days_in_stage": 5.6,
+      "current_count": 77,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча подтверждена",
+      "count": 104,
+      "conv_pct": 2.4,
+      "avg_days_in_stage": 2.1,
+      "current_count": 4,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Переназначить встречу",
+      "count": 133,
+      "conv_pct": 3.0,
+      "avg_days_in_stage": 8.6,
+      "current_count": 27,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Встреча проведена/КП",
+      "count": 126,
+      "conv_pct": 2.9,
+      "avg_days_in_stage": 3.9,
+      "current_count": 33,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "БЫЛ НА ДОД",
+      "count": 18,
+      "conv_pct": 0.4,
+      "avg_days_in_stage": 2.1,
+      "current_count": 17,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Игнор после встречи",
+      "count": 5,
+      "conv_pct": 0.1,
+      "avg_days_in_stage": 0.9,
+      "current_count": 0,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Принимает решение/ДОЖИМ",
+      "count": 192,
+      "conv_pct": 4.4,
+      "avg_days_in_stage": 7.8,
+      "current_count": 56,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Договор отправлен",
+      "count": 45,
+      "conv_pct": 1.0,
+      "avg_days_in_stage": 4.0,
+      "current_count": 6,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Предоплата",
+      "count": 34,
+      "conv_pct": 0.8,
+      "avg_days_in_stage": 6.6,
+      "current_count": 17,
+      "is_won": false,
+      "is_lost": false
+    },
+    {
+      "stage": "Успешно реализовано",
+      "count": 102,
+      "conv_pct": 2.3,
+      "avg_days_in_stage": 24.1,
+      "current_count": 124,
+      "is_won": true,
+      "is_lost": false
+    },
+    {
+      "stage": "Закрыто и не реализовано",
+      "count": 5678,
+      "conv_pct": 129.9,
+      "avg_days_in_stage": 14.6,
+      "current_count": 6260,
+      "is_won": false,
+      "is_lost": true
+    }
   ],
-  "revenue_chart": [
-    { "date": "2026-07-01", "plan": 1500000, "fact": 1200000 },
-    { "date": "2026-07-08", "plan": 1500000, "fact": 1650000 }
-  ],
+  "revenue_chart": [],
   "alerts": [
     {
-      "type": "overdue_payment",
-      "severity": "high",
-      "title": "3 семьи с просрочкой > 7 дней",
-      "count": 3
-    },
-    {
       "type": "cold_lead",
-      "severity": "medium",
-      "title": "5 лидов без ответа > 4ч",
-      "count": 5
+      "count": 51,
+      "text": "51 лидов без движения дольше 4 ч"
     },
     {
-      "type": "contract_signing",
-      "severity": "low",
-      "title": "2 договора на подписи",
-      "count": 2
+      "type": "incomplete_deal",
+      "count": 7,
+      "text": "7 оплаченных сделок без класса/языка/ФИО ученика"
     }
   ]
 }

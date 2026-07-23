@@ -2,17 +2,158 @@
   "reasons": [
     {
       "reason": "Недозвон (больше 5 дней)",
-      "count": 689,
-      "pct": 20.1,
+      "count": 865,
+      "pct": 14.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Ошибочная заявка",
+      "count": 771,
+      "pct": 12.7,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "С другого города",
+      "count": 741,
+      "pct": 12.2,
       "revenue_lost": 0.0
     },
     {
       "reason": "Дорого",
-      "count": 420,
-      "pct": 12.3,
-      "revenue_lost": 1250000.0
+      "count": 556,
+      "pct": 9.2,
+      "revenue_lost": 50000.0
+    },
+    {
+      "reason": "Пропала потребность",
+      "count": 482,
+      "pct": 8.0,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Младший класс (1-6 класс)",
+      "count": 459,
+      "pct": 7.6,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "НД (больше 3 дней) - не используем",
+      "count": 306,
+      "pct": 5.1,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Не подходит формат",
+      "count": 294,
+      "pct": 4.9,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Неверный номер",
+      "count": 200,
+      "pct": 3.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Дубль",
+      "count": 197,
+      "pct": 3.3,
+      "revenue_lost": 400000.0
+    },
+    {
+      "reason": "не указано",
+      "count": 193,
+      "pct": 3.2,
+      "revenue_lost": 1000.0
+    },
+    {
+      "reason": "Выбрали других",
+      "count": 157,
+      "pct": 2.6,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Ребенок - спам",
+      "count": 140,
+      "pct": 2.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Неадекватный клиент",
+      "count": 126,
+      "pct": 2.1,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Вакансия",
+      "count": 121,
+      "pct": 2.0,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Младший класс (переходит в 7 класс)",
+      "count": 118,
+      "pct": 1.9,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Уже обучается",
+      "count": 86,
+      "pct": 1.4,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Рассматривают позже",
+      "count": 76,
+      "pct": 1.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Неудобно по локации",
+      "count": 56,
+      "pct": 0.9,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Решили остаться в КЗ",
+      "count": 46,
+      "pct": 0.8,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Заблокировали",
+      "count": 25,
+      "pct": 0.4,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Тест/Диалог с сотрудником школы",
+      "count": 20,
+      "pct": 0.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "Рассылка с других компаний",
+      "count": 19,
+      "pct": 0.3,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "ГРАНТ",
+      "count": 3,
+      "pct": 0.0,
+      "revenue_lost": 0.0
+    },
+    {
+      "reason": "БМ",
+      "count": 2,
+      "pct": 0.0,
+      "revenue_lost": 0.0
     }
   ],
   "basis": "closed",
-  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+  "period": {
+    "from": "2026-06-01",
+    "to": "2026-07-31"
+  }
 }
