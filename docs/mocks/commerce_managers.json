@@ -1,0 +1,216 @@
+{
+  "managers": [
+    {
+      "name": "Менеджер А",
+      "deals": 353,
+      "won": 3,
+      "conversion_pct": 0.8,
+      "avg_response_min": null,
+      "lost": 218,
+      "revenue": 875000.0
+    },
+    {
+      "name": "Менеджер Б",
+      "deals": 272,
+      "won": 4,
+      "conversion_pct": 1.5,
+      "avg_response_min": null,
+      "lost": 112,
+      "revenue": 3778000.0
+    },
+    {
+      "name": "Менеджер В",
+      "deals": 270,
+      "won": 4,
+      "conversion_pct": 1.5,
+      "avg_response_min": null,
+      "lost": 161,
+      "revenue": 8278000.0
+    },
+    {
+      "name": "Менеджер Г",
+      "deals": 180,
+      "won": 3,
+      "conversion_pct": 1.7,
+      "avg_response_min": null,
+      "lost": 94,
+      "revenue": 750000.0
+    },
+    {
+      "name": "Менеджер Д",
+      "deals": 478,
+      "won": 2,
+      "conversion_pct": 0.4,
+      "avg_response_min": null,
+      "lost": 385,
+      "revenue": 400000.0
+    },
+    {
+      "name": "Менеджер Е",
+      "deals": 144,
+      "won": 2,
+      "conversion_pct": 1.4,
+      "avg_response_min": null,
+      "lost": 103,
+      "revenue": 1920000.0
+    },
+    {
+      "name": "Менеджер Ж",
+      "deals": 54,
+      "won": 2,
+      "conversion_pct": 3.7,
+      "avg_response_min": null,
+      "lost": 48,
+      "revenue": 1080000.0
+    },
+    {
+      "name": "Менеджер З",
+      "deals": 333,
+      "won": 1,
+      "conversion_pct": 0.3,
+      "avg_response_min": null,
+      "lost": 223,
+      "revenue": 730000.0
+    },
+    {
+      "name": "Менеджер И",
+      "deals": 301,
+      "won": 1,
+      "conversion_pct": 0.3,
+      "avg_response_min": null,
+      "lost": 135,
+      "revenue": 730000.0
+    },
+    {
+      "name": "Менеджер Й",
+      "deals": 274,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 170,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер К",
+      "deals": 233,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 139,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Л",
+      "deals": 187,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 108,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер М",
+      "deals": 177,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 63,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Н",
+      "deals": 150,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 111,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер О",
+      "deals": 103,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 48,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер П",
+      "deals": 83,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 11,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Р",
+      "deals": 42,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 32,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер С",
+      "deals": 39,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 31,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Т",
+      "deals": 37,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 9,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер У",
+      "deals": 30,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 23,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Ф",
+      "deals": 1,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 1,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Х",
+      "deals": 1,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 0,
+      "revenue": 0.0
+    },
+    {
+      "name": "Менеджер Ц",
+      "deals": 1,
+      "won": 0,
+      "conversion_pct": 0.0,
+      "avg_response_min": null,
+      "lost": 1,
+      "revenue": 0.0
+    }
+  ],
+  "basis": "created_cohort",
+  "period": {
+    "from": "2026-07-01",
+    "to": "2026-07-22"
+  }
+}
