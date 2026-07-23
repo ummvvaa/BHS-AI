@@ -48,6 +48,13 @@ function DateField({ label, value, min, max, onChange }: DateFieldProps) {
         aria-label={`${label}: ${formattedValue}`}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         onChange={(event) => onChange(event.target.value)}
+        onClick={(event) => {
+          try {
+            event.currentTarget.showPicker()
+          } catch {
+            // showPicker недоступен — останется нативное поведение
+          }
+        }}
       />
     </label>
   )

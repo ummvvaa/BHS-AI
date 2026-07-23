@@ -158,7 +158,7 @@ export function CommercePage() {
         title="Воронка продаж"
         description="Путь лида по этапам и конверсия между ними"
         stages={funnel.data?.stages}
-        isLoading={funnel.isPending}
+        isLoading={funnel.isFetching}
         isError={funnel.isError}
         onRetry={() => void funnel.refetch()}
         emptyMessage={emptyMessage}
@@ -170,7 +170,7 @@ export function CommercePage() {
 
       <ChannelPerformance
         data={channels.data}
-        isLoading={channels.isPending}
+        isLoading={channels.isFetching}
         isError={channels.isError}
         onRetry={() => void channels.refetch()}
         emptyMessage={emptyMessage}
@@ -182,7 +182,7 @@ export function CommercePage() {
       >
         <SalesClosed
           data={channels.data?.sales_closed}
-          isLoading={channels.isPending}
+          isLoading={channels.isFetching}
           isError={channels.isError}
           onRetry={() => void channels.refetch()}
           emptyMessage={emptyMessage}
@@ -190,7 +190,7 @@ export function CommercePage() {
         <SpendReconciliation
           data={channels.data?.spend_invariant}
           fxNote={channels.data?.fx_note}
-          isLoading={channels.isPending}
+          isLoading={channels.isFetching}
           isError={channels.isError}
           onRetry={() => void channels.refetch()}
           emptyMessage={emptyMessage}
@@ -203,14 +203,14 @@ export function CommercePage() {
       >
         <LossReasons
           reasons={lossReasons.data?.reasons}
-          isLoading={lossReasons.isPending}
+          isLoading={lossReasons.isFetching}
           isError={lossReasons.isError}
           onRetry={() => void lossReasons.refetch()}
           emptyMessage={emptyMessage}
         />
         <ResponseTime
           data={responseTime.data}
-          isLoading={responseTime.isPending}
+          isLoading={responseTime.isFetching}
           isError={responseTime.isError}
           onRetry={() => void responseTime.refetch()}
           emptyMessage={emptyMessage}
@@ -228,7 +228,7 @@ export function CommercePage() {
           getRowId={(row) => row.name}
           caption="Показатели работы менеджеров"
           emptyMessage={emptyMessage}
-          isLoading={managers.isPending}
+          isLoading={managers.isFetching}
           isError={managers.isError}
           onRetry={() => void managers.refetch()}
           tableClassName="min-w-[52rem]"

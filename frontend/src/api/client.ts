@@ -63,6 +63,18 @@ export function isMockMode(): boolean {
   return import.meta.env.VITE_USE_MOCKS === 'true'
 }
 
+// Временно: бэк на Bearer. Убрать при переходе на httpOnly-cookie (v1.2).
+const tokenStorageKey = 'bhs-ai-token'
+
+export function getAuthToken(): string | null {
+  return localStorage.getItem(tokenStorageKey)
+}
+
+export function setAuthToken(token: string | null): void {
+  if (token) localStorage.setItem(tokenStorageKey, token)
+  else localStorage.removeItem(tokenStorageKey)
+}
+
 function normalizePath(path: string): string {
   if (path === '/api' || path.startsWith('/api/')) return path
   return `/api/${path.replace(/^\//, '')}`
@@ -110,6 +122,8 @@ export async function apiRequest<T>(
 
   const headers = new Headers(requestOptions.headers)
   headers.set('Accept', 'application/json')
+  const authToken = getAuthToken()
+  if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
 
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
   let response: Response
@@ -130,6 +144,7 @@ export async function apiRequest<T>(
     const payload = (await response.json().catch(() => ({}))) as ErrorPayload
 
     if (response.status === 401) {
+      setAuthToken(null)
       unauthorizedListeners.forEach((listener) => listener())
     }
     if (response.status === 403) {
@@ -150,5 +165,15 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+
+  const data = (await response.json()) as T
+
+  if (requestPath.startsWith('/api/auth/login')) {
+    const issued = (data as { token?: string }).token
+    if (issued) setAuthToken(issued)
+  }
+  if (requestPath.startsWith('/api/auth/logout')) setAuthToken(null)
+
+  return data
 }
+
