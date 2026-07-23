@@ -5,14 +5,22 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# .env лежит в КОРНЕ репозитория (там же docker-compose.yml), а запускаемся мы из
+# backend/ — относительный путь ".env" резолвился от рабочей папки и файл молча
+# не читался. Это не безобидно: приложение поднималось на дефолтном jwt_secret,
+# совпадение остальных дефолтов с локальной средой прятало проблему.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+ENV_FILE = REPO_ROOT / ".env"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )

@@ -1,4 +1,4 @@
-# BHS AI — API-контракт (v1.1)
+# BHS AI — API-контракт (v1.4)
 
 Это **договор** между Человеком A (бэкенд) и Человеком B (фронтенд). Если оба его
 уважают, склейка в конце тривиальна. Меняете формат ответа эндпоинта — сразу
@@ -8,6 +8,29 @@
 > **История:** v1.1 — ролевой дашборд (реш. 2), enum интеграций `finance`/`soniox`
 > (реш. 4), маскирование PII (реш. 5), формат ошибок, источник plan-полей (реш. 1).
 > Согласовано с версией напарника v1.1 (помечено ► ниже).
+> **v1.4 — раздел «Коммерция»** переписан по БОЕВЫМ данным (Промпт 01 v3: перенос
+> пайплайна amoCRM + Meta). Изменения **аддитивные** — ни одно поле v1.1 не удалено
+> и не переименовано, но **моки по коммерции надо переделать**: коды каналов другие.
+>
+> Что нужно знать фронтенду:
+> 1. **Каналы — по тегам amoCRM, не по UTM.** Коды: `target_whatsapp`,
+>    `target_landing`, `leadform`, `insta_bio`, `2gis`, `referral`, `direct`,
+>    `tiktok`, `krisha`, `newsletter`, `untagged`. Коды из мока v1.1 (`meta`,
+>    `instagram_organic`) **не встречаются**. Список приходит из справочника и
+>    может пополняться — в enum на фронте его зашивать нельзя.
+> 2. **Две базы расчёта живут в одной строке канала.** `contracts`/`revenue_cohort` —
+>    когорта созданных в периоде; `deals_won_closed`/`revenue_closed` — закрытые в
+>    периоде. Числа не совпадают и не должны: за июль когорта дала 20 договоров,
+>    закрыто 54. Это разные вопросы бизнеса.
+> 3. **Честные `null`.** `spend`, `cac`, `roas`, `avg_response_min` бывают `null` —
+>    рисовать «—», не `0`. Вердикт `no_data` ≠ `free`.
+> 4. **`sales_closed`** — продажи периода по дате закрытия: школа, другие продукты
+>    (лагеря) и «не классифицировано» отдельными корзинами.
+> 5. **`spend_invariant`** — сходимость с выпиской рекламного кабинета. Полезно
+>    показать хотя бы `unallocated_usd`: его рост означает, что разнесение расхода
+>    отстало от настроек кампаний.
+> 6. **`/response-time` пока без источника** (`source_connected: false`): Wazzup
+>    подключается вебхуком после MVP. Показывать «нет данных», а не нули.
 
 **Примеры ответов ниже = готовые моки.** Человек B кладёт их в
 `frontend/src/mocks/{name}.json` и включает `VITE_USE_MOCKS=true` — фронт работает,
@@ -122,51 +145,152 @@
 
 ## Коммерция  (роли: `commercial`, `owner`)
 
+> **Проверено на боевых данных** (amoCRM `betaschoolkz`, Meta — 3 кабинета,
+> июль 2026). Примеры ниже — реальные формы ответов, а не выдуманные: имена
+> сотрудников и телефоны заменены, структура и типы — как в жизни.
+
+### Каналы: коды и смысл
+
+Атрибуция — по **тегам amoCRM** (не по UTM). Коды каналов:
+
+| Код | Название | Платный | Откуда берётся |
+|---|---|---|---|
+| `target_whatsapp` | Таргет / WhatsApp | да | тег линии WhatsApp |
+| `target_landing` | Таргет / Лендинг | да | теги `tilda`, `land` |
+| `leadform` | Лид-форма | да | тег `лид-форма` (перебивает тег WhatsApp) |
+| `insta_bio` | Instagram (био) | нет | `WZ (орг.)` + тег «БИО инста» |
+| `2gis` | 2ГИС | нет | `WZ (орг.)` + тег 2ГИС |
+| `referral` | Сарафан | нет | `WZ (орг.)` без уточняющего со-тега |
+| `direct` | Инстаграм | да | теги `direct`, `instagram`, «Дайрект BHS» |
+| `tiktok` | TikTok | нет | поле «Источник» |
+| `krisha` | Крыша | нет | поле «Источник» |
+| `newsletter` | Рассылка | нет | теги `рассылка*` |
+| `untagged` | Без тегов | нет | источник неизвестен |
+
+Порядок разрешения канала: тег → поле «Источник» в сделке → «есть таргетолог, но
+нет канала → WhatsApp» → `untagged`. Список каналов **не фиксирован в коде** —
+он приходит из справочника, фронт не должен зашивать его в enum.
+
 ### `GET /api/commerce/funnel?from=&to=`
+`count` — сколько сделок **вошло** в этап за период (не сколько стоит сейчас,
+это `current_count`). `conv_pct` — доля от первого непустого этапа.
+> **`conv_pct` может расти к концу воронки — это не баг.** Часть сделок заводят
+> сразу в середине воронки, минуя первые шаги; немонотонность корректна.
 ```json
-{ "stages": [
-  { "stage": "Лид", "count": 132, "conv_pct": 100, "avg_days_in_stage": 0 },
-  { "stage": "Квалификация", "count": 86, "conv_pct": 65, "avg_days_in_stage": 1.2 }
-] }
+{
+  "stages": [
+    { "stage": "Новая заявка",   "count": 1628, "conv_pct": 100.0, "avg_days_in_stage": 0.4, "current_count": 312, "is_won": false, "is_lost": false },
+    { "stage": "Квалифицирован", "count": 454,  "conv_pct": 27.9,  "avg_days_in_stage": 6.2, "current_count": 88,  "is_won": false, "is_lost": false }
+  ],
+  "basis": "entered",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}
 ```
 
 ### `GET /api/commerce/channels?from=&to=`
+Самый насыщенный ответ. `channels[]` — **когорта созданных** в периоде сделок
+(`basis: "created_cohort"`): только так лиды и продажи соотносятся с расходом
+этого же периода.
 ```json
-{ "channels": [
-  { "code": "meta",              "title": "Meta Ads",            "leads": 68, "contracts": 12, "conversion_pct": 17.6, "spend": 2100000, "cac": 175000, "verdict": "expensive" },
-  { "code": "2gis",              "title": "2ГИС",                "leads": 24, "contracts": 6,  "conversion_pct": 25.0, "spend": 150000,  "cac": 25000,  "verdict": "effective" },
-  { "code": "referral",          "title": "Сарафан",             "leads": 31, "contracts": 11, "conversion_pct": 35.5, "spend": 0,       "cac": 0,      "verdict": "free" },
-  { "code": "instagram_organic", "title": "Instagram (органика)","leads": 9,  "contracts": 2,  "conversion_pct": 22.2, "spend": 0,       "cac": 0,      "verdict": "free" }
-] }
+{
+  "channels": [
+    {
+      "code": "target_whatsapp", "title": "Таргет / WhatsApp",
+      "leads": 1347, "contracts": 7, "conversion_pct": 0.5,
+      "spend": 2924081.9, "cac": 417725.99, "verdict": "expensive",
+      "spend_usd": 6210.36, "qual": 189, "disqual": 115, "other_product": 1,
+      "revenue_cohort": 1655000.0, "roas": 0.57,
+      "deals_closed": 1460, "deals_won_closed": 16, "revenue_closed": 11341000.0
+    }
+  ],
+  "basis": "created_cohort",
+  "sales_closed": {
+    "basis": "closed",
+    "school":         { "deals": 54, "revenue": 40044000.0 },
+    "other_products": { "deals": 5, "revenue": 790001.0,
+                        "by_product": [ { "product": "Лагерь BHS: английский", "deals": 5, "revenue": 790001.0 } ] },
+    "unclassified":   { "deals": 0, "revenue": 0 },
+    "period": { "from": "2026-07-01", "to": "2026-07-22" }
+  },
+  "spend_invariant": {
+    "total_usd": 12113.31, "total_kzt": 5706216.35,
+    "allocated_usd": 12113.31, "allocated_kzt": 5706216.36,
+    "unallocated_usd": 0.0, "unallocated_kzt": 0.0,
+    "camp_usd": 784.84, "unclassified_usd": 0.0,
+    "account_total_usd": 12898.07, "reconciliation_diff_usd": -0.08,
+    "impressions": 1729455, "clicks": 46161
+  },
+  "fx_note": null,
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}
 ```
 
+**Что важно нарисовать правильно:**
+
+* `verdict` ∈ `free` · `effective` · `expensive` · **`no_data`**. `no_data` —
+  расход неизвестен (нет курса ₸ или нет выгрузки Meta). Показывать его как
+  «бесплатно» **нельзя**: это разные вещи.
+* `spend`, `cac`, `roas` могут быть **`null`**. Рисовать «—», а не `0`.
+* **Две базы в одной строке.** `contracts` / `revenue_cohort` — из когорты
+  (сделки, созданные в периоде). `deals_won_closed` / `revenue_closed` — из
+  закрытых в периоде. Числа НЕ совпадают и совпадать не должны: за июль когорта
+  дала 20 договоров, а закрыто было 54. Это разные вопросы — «что принёс трафик
+  месяца» и «сколько продали за месяц».
+* `other_product` — сколько лидов канала купили НЕ школу (лагерь и т.п.). Их
+  расход в канале остался, а продажа в школьные метрики не пошла.
+* `sales_closed` — продажи периода **по дате закрытия**, разложенные на школу,
+  другие продукты и «не классифицировано» (выиграно, но продукт и класс не
+  заполнены). Третья корзина обязана быть видимой: каждая такая сделка — либо
+  потерянный школьный договор, либо чужая продажа.
+* `spend_invariant` — сходимость с выпиской рекламного кабинета:
+  `allocated + unallocated = total` (школьный расход), а
+  `total + camp + unclassified ≈ account_total` с точностью до округлений Meta
+  (`reconciliation_diff_usd`). Растущий `unallocated_usd` = правила разнесения
+  отстали от настроек кампаний.
+
 ### `GET /api/commerce/loss-reasons?from=&to=`
+База — сделки, **закрытые** в периоде. Сделки другого продукта исключены.
 ```json
-{ "reasons": [
-  { "reason": "Дорого",           "count": 18, "pct": 31 },
-  { "reason": "Выбрали другую",   "count": 12, "pct": 21 },
-  { "reason": "Передумали ехать", "count": 9,  "pct": 16 }
-] }
+{
+  "reasons": [
+    { "reason": "Недозвон (больше 5 дней)", "count": 689, "pct": 20.1, "revenue_lost": 0.0 },
+    { "reason": "Дорого",                   "count": 420, "pct": 12.3, "revenue_lost": 1250000.0 }
+  ],
+  "basis": "closed",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}
 ```
 
 ### `GET /api/commerce/managers?from=&to=`
-```json
-{ "managers": [
-  { "name": "Айгерім", "deals": 42, "won": 12, "conversion_pct": 28.6, "avg_response_min": 14 },
-  { "name": "Дана",    "deals": 38, "won": 9,  "conversion_pct": 23.7, "avg_response_min": 31 }
-] }
-```
-
-### `GET /api/commerce/response-time?from=&to=`
-Скорость первого ответа на лид (из Wazzup) — прямо влияет на конверсию.
+База — **когорта созданных** сделок: вклад менеджера в трафик периода, а не хвост
+старых сделок, случайно закрытых в этом месяце. `won` считает только школьные продажи.
 ```json
 {
-  "avg_first_response_min": 22,
-  "worst": [ { "contact": "+7702•••••05", "minutes": 240 } ],
-  "by_manager": [ { "name": "Айгерім", "avg_min": 14 }, { "name": "Дана", "avg_min": 31 } ]
+  "managers": [
+    { "name": "Менеджер А", "deals": 394, "won": 4, "conversion_pct": 1.0, "avg_response_min": null, "lost": 118, "revenue": 2900000.0 }
+  ],
+  "basis": "created_cohort",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
 }
 ```
-► Телефоны здесь маскированы для всех, кроме `owner` (решение №5).
+► `avg_response_min` = `null` до подключения Wazzup (см. ниже).
+
+### `GET /api/commerce/response-time?from=&to=`
+Скорость первого ответа на лид (из Wazzup). **В MVP источник не подключён:**
+Wazzup заводится вебхуком после демо, поэтому ручка отдаёт форму контракта с
+пустыми значениями и признаком `source_connected`. Фронт должен показать
+«нет данных», а не нули.
+```json
+{
+  "avg_first_response_min": null,
+  "worst": [],
+  "by_manager": [],
+  "source_connected": false,
+  "source_note": "Wazzup подключается вебхуком после MVP — данных пока нет",
+  "period": { "from": "2026-07-01", "to": "2026-07-22" }
+}
+```
+► Телефоны в `worst[].contact` маскированы для всех, кроме `owner` (решение №5).
 
 ---
 

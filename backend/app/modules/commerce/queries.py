@@ -1,154 +1,340 @@
-"""SQL-запросы модуля commerce (только чтение из core). Параметры: :date_from/:date_to
-(границы периода), :hours (порог холодного лида). Форма результатов — в service.py."""
+"""SQL слоя метрик коммерции — единый источник запросов для API и дашборда.
+
+Перенос analytics_core/queries.py боевой системы. Паттерн «слой метрик = один
+источник SQL» сохранён намеренно: те же запросы кормят и ручки /api/commerce/*,
+и хуки дашборда, поэтому цифра на дашборде не может разойтись с цифрой раздела.
+
+ДВЕ БАЗЫ РАСЧЁТА — ядро семантики, упрощать нельзя:
+  • closed-in-period — сделки, ЗАКРЫТЫЕ в периоде (по closed_at). Отвечает на
+    «сколько продали за месяц»; conversion_pct = выигранные / закрытые.
+  • created-когорта  — сделки, СОЗДАННЫЕ в периоде (по created_at), с их судьбой
+    независимо от даты закрытия. Отвечает на «что принёс трафик периода»;
+    conversion_cohort_pct — это и есть «Конверсия в продажу».
+Смешивать нельзя: CAC/ROAS считаются ТОЛЬКО на когорте, иначе выручка прошлых
+месяцев делится на расход текущего.
+
+Период всюду полуинтервал [from, to+1): сессия БД живёт в Asia/Almaty
+(core/db.py), поэтому границы суток совпадают с местным календарём.
+"""
 from __future__ import annotations
 
-# Воронка: сколько РАЗНЫХ сделок (созданных в периоде) вошло в каждую стадию.
-FUNNEL_REACHED = """
-SELECT s.id, s.name, s.sort_order, s.is_won, s.is_lost,
-       count(DISTINCT sc.deal_id) FILTER (
-           WHERE d.created_at::date BETWEEN :date_from AND :date_to
-       ) AS reached
-FROM core.dim_stage s
-LEFT JOIN core.fct_stage_change sc ON sc.to_stage_id = s.id
-LEFT JOIN core.fct_deal d ON d.id = sc.deal_id
-GROUP BY s.id, s.name, s.sort_order, s.is_won, s.is_lost
-ORDER BY s.sort_order
-"""
-
-# Среднее время в стадии (дни): от входа в стадию до следующего перехода.
-FUNNEL_AVG_DAYS = """
-WITH sc AS (
-    SELECT sc.to_stage_id, sc.changed_at,
-           lead(sc.changed_at) OVER (PARTITION BY sc.deal_id ORDER BY sc.changed_at) AS next_at
-    FROM core.fct_stage_change sc
-    JOIN core.fct_deal d ON d.id = sc.deal_id
-    WHERE d.created_at::date BETWEEN :date_from AND :date_to
+# ── Воронка ─────────────────────────────────────────────────────────────────
+# entered = сколько сделок ВХОДИЛО в статус за период (по времени смены), а не
+# сколько стоит там сейчас. Немонотонность (в поздний статус входило больше, чем
+# в ранний) КОРРЕКТНА: часть сделок заводят сразу в середине воронки.
+FUNNEL = """
+WITH pipeline AS (
+    SELECT COALESCE(
+        (SELECT pipeline_id FROM stg.pipelines WHERE is_main ORDER BY pipeline_id LIMIT 1),
+        (SELECT pipeline_id FROM stg.pipelines ORDER BY sort, pipeline_id LIMIT 1)
+    ) AS id
+),
+entered AS (
+    SELECT sc.status_after AS status_id, count(DISTINCT sc.lead_id) AS cnt
+      FROM stg.stage_changes sc
+      JOIN commerce.leads_in_scope l ON l.lead_id = sc.lead_id
+     WHERE l.pipeline_id = (SELECT id FROM pipeline)
+       AND sc.status_after IS NOT NULL
+       AND sc.changed_at >= :date_from
+       AND sc.changed_at <  (CAST(:date_to AS date) + 1)
+     GROUP BY 1
+),
+current_state AS (
+    SELECT status_id, count(*) AS cnt
+      FROM commerce.leads_in_scope
+     WHERE pipeline_id = (SELECT id FROM pipeline)
+     GROUP BY 1
+),
+-- Сколько сделка простояла в статусе: от входа до следующей смены (или до
+-- «сейчас», если она всё ещё там).
+dwell AS (
+    SELECT status_id,
+           avg(EXTRACT(EPOCH FROM (next_at - changed_at)) / 86400.0) AS days
+      FROM (
+        SELECT sc.status_after AS status_id,
+               sc.changed_at,
+               COALESCE(lead(sc.changed_at) OVER (PARTITION BY sc.lead_id
+                                                  ORDER BY sc.changed_at), now()) AS next_at
+          FROM stg.stage_changes sc
+          JOIN commerce.leads_in_scope l ON l.lead_id = sc.lead_id
+         WHERE l.pipeline_id = (SELECT id FROM pipeline)
+           AND sc.status_after IS NOT NULL
+      ) t
+     GROUP BY 1
 )
-SELECT to_stage_id,
-       avg(EXTRACT(EPOCH FROM (next_at - changed_at)) / 86400.0) AS avg_days
-FROM sc
-WHERE next_at IS NOT NULL
-GROUP BY to_stage_id
+SELECT s.status_id,
+       s.name AS stage,
+       s.sort,
+       s.is_won,
+       s.is_lost,
+       COALESCE(e.cnt, 0) AS entered,
+       COALESCE(c.cnt, 0) AS current_count,
+       round(COALESCE(d.days, 0)::numeric, 1)::float AS avg_days_in_stage
+  FROM stg.statuses s
+  LEFT JOIN entered       e ON e.status_id = s.status_id
+  LEFT JOIN current_state c ON c.status_id = s.status_id
+  LEFT JOIN dwell         d ON d.status_id = s.status_id
+ WHERE s.pipeline_id = (SELECT id FROM pipeline)
+ ORDER BY s.sort, s.status_id
 """
 
-# Каналы: лиды/договоры по сделкам периода.
-CHANNELS_DEALS = """
-SELECT ch.id, ch.code, ch.title, ch.is_paid,
-       count(d.id) FILTER (WHERE d.created_at::date BETWEEN :date_from AND :date_to) AS leads,
-       count(d.id) FILTER (WHERE d.status = 'won'
-                             AND d.created_at::date BETWEEN :date_from AND :date_to) AS contracts
-FROM core.dim_channel ch
-LEFT JOIN core.fct_deal d ON d.channel_id = ch.id
-GROUP BY ch.id, ch.code, ch.title, ch.is_paid
-ORDER BY leads DESC, ch.code
+# ── Каналы: created-когорта ─────────────────────────────────────────────────
+# Все счётчики — по когорте созданных в периоде сделок: только так лиды и
+# продажи соотносятся с расходом ЭТОГО периода. Закрытая база отдаётся
+# дополнительными полями, чтобы не терять вторую точку зрения.
+CHANNELS_COHORT = """
+SELECT a.channel                                               AS code,
+       -- Лиды считаем ВСЕ: в момент прихода лида продукт ещё не известен, а
+       -- расход на него уже потрачен (см. миграцию 020).
+       count(*)                                                AS leads,
+       count(*) FILTER (WHERE ss.is_school_won)                AS contracts,
+       count(*) FILTER (WHERE l.qual_status = 'квал')          AS qual,
+       count(*) FILTER (WHERE l.qual_status = 'не квал')       AS disqual,
+       count(*) FILTER (WHERE ss.is_other_product)             AS other_product,
+       COALESCE(sum(l.price) FILTER (WHERE ss.is_school_won), 0)::float AS revenue
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_attribution a ON a.lead_id = l.lead_id
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+ WHERE l.created_at >= :date_from
+   AND l.created_at <  (CAST(:date_to AS date) + 1)
+ GROUP BY a.channel
 """
 
-# Расход по каналам (через кампании) за период.
-CHANNELS_SPEND = """
-SELECT ca.channel_id, sum(a.spend) AS spend
-FROM core.fct_ad_spend a
-JOIN core.dim_campaign ca ON ca.id = a.campaign_id
-WHERE a.date_day BETWEEN :date_from AND :date_to
-GROUP BY ca.channel_id
+CHANNELS_CLOSED = """
+SELECT a.channel                                                AS code,
+       count(*) FILTER (WHERE l.is_closed)                      AS deals_closed,
+       count(*) FILTER (WHERE ss.is_school_won)                 AS deals_won,
+       COALESCE(sum(l.price) FILTER (WHERE ss.is_school_won), 0)::float AS revenue_closed
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_attribution a ON a.lead_id = l.lead_id
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+ WHERE l.closed_at >= :date_from
+   AND l.closed_at <  (CAST(:date_to AS date) + 1)
+ GROUP BY a.channel
 """
 
-# Причины проигрыша.
+# ── Расход Meta ─────────────────────────────────────────────────────────────
+# Разнесение по каналам правилами владельца (commerce.spend_rules): на каждое
+# объявление берётся ПЕРВОЕ подходящее правило по priority. Курс дня — с
+# carry-forward (выходные/праздники). Если курса нет ВОВСЕ за часть периода,
+# поднимается any_missing_fx и тенговые метрики становятся NULL: выдумывать
+# курс нельзя.
+SPEND_BY_CHANNEL = """
+WITH ad AS (
+    SELECT m.ad_id, m.day, m.ad_name, m.campaign_name, m.spend_usd, fx.usd_kzt,
+           m.destination_type, m.optimization_goal
+      FROM stg.meta_creative_daily m
+      -- Только школьная реклама: в одном кабинете с ней крутится лагерь, и его
+      -- расход, делённый на школьные договоры, завысил бы CAC школы.
+      JOIN commerce.instagram_accounts ig
+        ON ig.instagram_user_id = m.instagram_user_id AND ig.is_school
+      -- Кампании-исключения: крутятся со школьной страницы, но школе не
+      -- принадлежат (лагеря). Страницей их не отделить — только по имени.
+      AND NOT EXISTS (SELECT 1 FROM commerce.spend_exclusions e
+                       WHERE e.enabled
+                         AND ((e.match_field = 'campaign_name'
+                               AND m.campaign_name ILIKE '%%' || e.match_value || '%%')
+                           OR (e.match_field = 'ad_name'
+                               AND m.ad_name ILIKE '%%' || e.match_value || '%%')))
+      LEFT JOIN LATERAL (
+          SELECT f.usd_kzt FROM stg.fx_rates f
+           WHERE f.rate_date <= m.day
+           ORDER BY f.rate_date DESC LIMIT 1
+      ) fx ON true
+     WHERE m.day >= :date_from AND m.day <= :date_to
+),
+-- Ручное правило по имени кампании — ИСКЛЮЧЕНИЕ, оно важнее назначения.
+by_rule AS (
+    SELECT DISTINCT ON (ad.ad_id, ad.day)
+           ad.ad_id, ad.day, r.channel_code
+      FROM ad
+      JOIN commerce.spend_rules r
+        ON r.enabled
+       AND ((r.match_field = 'campaign_name' AND r.match_op = 'contains'
+             AND ad.campaign_name ILIKE '%%' || r.match_value || '%%')
+         OR (r.match_field = 'campaign_name' AND r.match_op = 'equals'
+             AND ad.campaign_name = r.match_value)
+         OR (r.match_field = 'ad_name' AND r.match_op = 'contains'
+             AND ad.ad_name ILIKE '%%' || r.match_value || '%%')
+         OR (r.match_field = 'ad_name' AND r.match_op = 'equals'
+             AND ad.ad_name = r.match_value))
+     ORDER BY ad.ad_id, ad.day, r.priority, r.id
+),
+-- Назначение группы объявлений — основа. Точное совпадение по паре
+-- (назначение, цель) важнее совпадения только по назначению.
+by_destination AS (
+    SELECT DISTINCT ON (ad.ad_id, ad.day)
+           ad.ad_id, ad.day, d.channel_code
+      FROM ad
+      JOIN commerce.destination_channels d
+        ON d.destination_type = ad.destination_type
+       AND (d.optimization_goal = '' OR d.optimization_goal = ad.optimization_goal)
+     ORDER BY ad.ad_id, ad.day, (d.optimization_goal <> '') DESC
+),
+matched AS (
+    SELECT ad.ad_id, ad.day, ad.spend_usd, ad.usd_kzt,
+           COALESCE(r.channel_code, d.channel_code) AS channel_code
+      FROM ad
+      LEFT JOIN by_rule        r ON r.ad_id = ad.ad_id AND r.day = ad.day
+      LEFT JOIN by_destination d ON d.ad_id = ad.ad_id AND d.day = ad.day
+     WHERE COALESCE(r.channel_code, d.channel_code) IS NOT NULL
+)
+SELECT channel_code,
+       COALESCE(sum(spend_usd), 0)::float AS spend_usd,
+       sum(spend_usd * usd_kzt)::float    AS spend_kzt,
+       bool_or(usd_kzt IS NULL)           AS any_missing_fx
+  FROM matched
+ GROUP BY channel_code
+"""
+
+# Авторитетный итог расхода за период: от него считается нераспределённый
+# остаток. Инвариант — Σ разнесённого + нераспределённое = этот итог.
+SPEND_TOTAL = """
+SELECT count(*)                                AS days,
+       COALESCE(sum(m.spend_usd), 0)::float    AS spend_usd,
+       sum(m.spend_usd * fx.usd_kzt)::float    AS spend_kzt,
+       bool_or(fx.usd_kzt IS NULL)             AS any_missing_fx,
+       COALESCE(sum(m.impressions), 0)::bigint AS impressions,
+       COALESCE(sum(m.clicks), 0)::bigint      AS clicks
+  FROM stg.meta_ad_daily m
+  LEFT JOIN LATERAL (
+      SELECT f.usd_kzt FROM stg.fx_rates f
+       WHERE f.rate_date <= m.day
+       ORDER BY f.rate_date DESC LIMIT 1
+  ) fx ON true
+ WHERE m.day >= :date_from AND m.day <= :date_to
+"""
+
+# Разделение расхода на школу, лагерь и неклассифицированное — по инстаграм-
+# странице объявления. Лагерный расход НЕ выбрасывается: он остаётся видимой
+# строкой, иначе выписка рекламного кабинета перестанет сходиться с дашбордом.
+SPEND_SPLIT = """
+WITH ad AS (
+    SELECT m.spend_usd,
+           m.instagram_user_id,
+           m.campaign_name,
+           m.ad_name,
+           fx.usd_kzt,
+           EXISTS (SELECT 1 FROM commerce.spend_exclusions e
+                    WHERE e.enabled
+                      AND ((e.match_field = 'campaign_name'
+                            AND m.campaign_name ILIKE '%%' || e.match_value || '%%')
+                        OR (e.match_field = 'ad_name'
+                            AND m.ad_name ILIKE '%%' || e.match_value || '%%'))) AS excluded
+      FROM stg.meta_creative_daily m
+      LEFT JOIN LATERAL (
+          SELECT f.usd_kzt FROM stg.fx_rates f
+           WHERE f.rate_date <= m.day
+           ORDER BY f.rate_date DESC LIMIT 1
+      ) fx ON true
+     WHERE m.day >= :date_from AND m.day <= :date_to
+)
+SELECT count(*)                                                            AS rows_total,
+       COALESCE(sum(ad.spend_usd), 0)::float                               AS ad_total_usd,
+       COALESCE(sum(ad.spend_usd) FILTER (WHERE ig.is_school AND NOT ad.excluded), 0)::float
+                                                                           AS school_usd,
+       sum(ad.spend_usd * ad.usd_kzt) FILTER (WHERE ig.is_school AND NOT ad.excluded)::float
+                                                                           AS school_kzt,
+       -- Лагерь = чужая страница ИЛИ кампания-исключение со школьной страницы.
+       COALESCE(sum(ad.spend_usd) FILTER (WHERE ig.is_school = false OR ad.excluded), 0)::float
+                                                                           AS camp_usd,
+       COALESCE(sum(ad.spend_usd) FILTER (WHERE ig.instagram_user_id IS NULL AND NOT ad.excluded), 0)::float
+                                                                           AS unclassified_usd,
+       COALESCE(bool_or(ad.usd_kzt IS NULL) FILTER (WHERE ig.is_school AND NOT ad.excluded), false)
+                                                                           AS any_missing_fx
+  FROM ad
+  LEFT JOIN commerce.instagram_accounts ig
+         ON ig.instagram_user_id = ad.instagram_user_id
+"""
+
+# ── Причины отказа: closed-база ─────────────────────────────────────────────
 LOSS_REASONS = """
-SELECT loss_reason AS reason, count(*) AS count
-FROM core.fct_deal
-WHERE status = 'lost' AND loss_reason IS NOT NULL
-  AND created_at::date BETWEEN :date_from AND :date_to
-GROUP BY loss_reason
-ORDER BY count DESC
+SELECT COALESCE(NULLIF(btrim(l.loss_reason), ''), 'не указано') AS reason,
+       count(*)                                                 AS count,
+       COALESCE(sum(l.price), 0)::float                          AS revenue_lost
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+ WHERE l.is_lost
+   AND NOT ss.is_other_product
+   AND l.closed_at >= :date_from
+   AND l.closed_at <  (CAST(:date_to AS date) + 1)
+ GROUP BY 1
+ ORDER BY count(*) DESC
 """
 
-# Менеджеры: сделки/выигрыши за период.
-MANAGERS_DEALS = """
-SELECT m.id, m.full_name,
-       count(d.id) FILTER (WHERE d.created_at::date BETWEEN :date_from AND :date_to) AS deals,
-       count(d.id) FILTER (WHERE d.status = 'won'
-                             AND d.created_at::date BETWEEN :date_from AND :date_to) AS won
-FROM core.dim_manager m
-LEFT JOIN core.fct_deal d ON d.manager_id = m.id
-GROUP BY m.id, m.full_name
-ORDER BY deals DESC, m.full_name
+# ── Продажи периода: closed-база ────────────────────────────────────────────
+# Считаются по дате ЗАКРЫТИЯ: сделка, созданная в июне и выигранная в июле, —
+# продажа июля, хотя в когорту июля она не входит. Это вторая база расчёта, и
+# смешивать её с когортой нельзя (см. шапку файла).
+#
+# Три корзины, и «прочее» показывается наравне со школой: продажа лагеря — это
+# по-прежнему деньги отдела, просто не школьные. Спрятать её значило бы потерять
+# работу менеджеров из виду.
+SALES_CLOSED = """
+SELECT CASE WHEN ss.is_school_won   THEN 'school'
+            WHEN ss.is_other_product THEN 'other'
+            ELSE 'unclassified' END          AS bucket,
+       COALESCE(ss.product, '(не указан)')   AS product,
+       count(*)                              AS deals,
+       COALESCE(sum(l.price), 0)::float      AS revenue
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+ WHERE l.is_won
+   AND l.closed_at >= :date_from
+   AND l.closed_at <  (CAST(:date_to AS date) + 1)
+ GROUP BY 1, 2
+ ORDER BY 4 DESC
 """
 
-# Скорость первого ответа: на первое входящее — первое исходящее после него.
-FIRST_RESPONSE = """
-WITH first_in AS (
-    SELECT contact_id, min(sent_at) AS first_in_at
-    FROM core.fct_message
-    WHERE direction = 'in' AND sent_at::date BETWEEN :date_from AND :date_to
-    GROUP BY contact_id
-),
-first_out AS (
-    SELECT fi.contact_id, fi.first_in_at, min(m.sent_at) AS first_out_at
-    FROM first_in fi
-    JOIN core.fct_message m
-      ON m.contact_id = fi.contact_id AND m.direction = 'out' AND m.sent_at >= fi.first_in_at
-    GROUP BY fi.contact_id, fi.first_in_at
-)
-SELECT fo.contact_id,
-       c.phone_normalized AS phone,
-       EXTRACT(EPOCH FROM (fo.first_out_at - fo.first_in_at)) / 60.0 AS minutes,
-       (SELECT m2.manager_id FROM core.fct_message m2
-         WHERE m2.contact_id = fo.contact_id AND m2.direction = 'out'
-           AND m2.sent_at = fo.first_out_at
-         ORDER BY m2.id LIMIT 1) AS manager_id
-FROM first_out fo
-JOIN core.dim_contact c ON c.id = fo.contact_id
-ORDER BY minutes DESC
+# ── Менеджеры: когорта созданных ────────────────────────────────────────────
+# deals — сколько сделок пришло менеджеру за период, won — сколько из них
+# выиграно. Так виден вклад менеджера в трафик периода, а не хвост старых
+# сделок, случайно закрытых в этом месяце.
+MANAGERS = """
+SELECT COALESCE(NULLIF(l.manager_name, ''), 'не назначен')       AS name,
+       count(*)                                                  AS deals,
+       count(*) FILTER (WHERE ss.is_school_won)                  AS won,
+       count(*) FILTER (WHERE l.is_closed AND NOT l.is_won)      AS lost,
+       COALESCE(sum(l.price) FILTER (WHERE ss.is_school_won), 0)::float AS revenue
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
+ WHERE l.created_at >= :date_from
+   AND l.created_at <  (CAST(:date_to AS date) + 1)
+ GROUP BY 1
+ ORDER BY count(*) FILTER (WHERE l.is_won) DESC, count(*) DESC
 """
 
-# Имена менеджеров (для by_manager avg).
-MANAGER_NAMES = "SELECT id, full_name FROM core.dim_manager"
-
-# Кол-во сделок в произвольном диапазоне (для new_leads + delta).
-DEALS_COUNT_RANGE = """
-SELECT count(*) FROM core.fct_deal
-WHERE created_at::date BETWEEN :date_from AND :date_to
+# ── Дашборд ─────────────────────────────────────────────────────────────────
+# Когорта периода и такая же когорта предыдущего периода равной длины (для
+# delta_pct), плюс выигранные из когорты.
+KPI_LEADS = """
+SELECT count(*) FILTER (WHERE created_at >= :date_from
+                          AND created_at <  (CAST(:date_to AS date) + 1))       AS leads,
+       count(*) FILTER (WHERE created_at >= (CAST(:date_from AS date) - :span)
+                          AND created_at <  :date_from)                 AS leads_prev,
+       count(*) FILTER (WHERE created_at >= :date_from
+                          AND created_at <  (CAST(:date_to AS date) + 1)
+                          AND ss.is_school_won)                         AS won_cohort
+  FROM commerce.leads_in_scope l
+  JOIN commerce.lead_sales_scope ss ON ss.lead_id = l.lead_id
 """
 
-# Конверсия лид→договор за период.
-CONVERSION = """
-SELECT count(*) AS leads,
-       count(*) FILTER (WHERE status = 'won') AS won
-FROM core.fct_deal
-WHERE created_at::date BETWEEN :date_from AND :date_to
+# Холодный лид: создан, ещё в работе, с момента создания прошло больше порога, а
+# движения по воронке не было. Пока нет переписок Wazzup, «нет ответа»
+# приближается отсутствием смены статуса — это честнее, чем не показывать ничего.
+COLD_LEADS = """
+SELECT count(*) AS cnt
+  FROM commerce.leads_in_scope l
+ WHERE NOT l.is_closed
+   AND l.created_at >= :date_from
+   AND l.created_at <  (CAST(:date_to AS date) + 1)
+   AND l.created_at <  now() - make_interval(hours => :cold_hours)
+   AND NOT EXISTS (SELECT 1 FROM stg.stage_changes sc WHERE sc.lead_id = l.lead_id)
 """
 
-# Рекламный расход и число договоров с платных каналов за период (для CAC).
-AD_SPEND_TOTAL = """
-SELECT
-  (SELECT COALESCE(sum(spend), 0) FROM core.fct_ad_spend
-     WHERE date_day BETWEEN :date_from AND :date_to) AS spend,
-  (SELECT count(*) FROM core.fct_deal d
-     JOIN core.dim_channel ch ON ch.id = d.channel_id
-    WHERE d.status = 'won' AND ch.is_paid
-      AND d.created_at::date BETWEEN :date_from AND :date_to) AS paid_contracts
-"""
-
-# Холодные лиды: открытые сделки, чьё первое входящее не отвечено за :hours и старше :hours.
-COLD_LEADS_COUNT = """
-WITH first_in AS (
-    SELECT contact_id, min(sent_at) AS first_in_at
-    FROM core.fct_message WHERE direction = 'in'
-    GROUP BY contact_id
-),
-answered AS (
-    SELECT fi.contact_id, fi.first_in_at,
-           EXISTS (
-               SELECT 1 FROM core.fct_message m
-               WHERE m.contact_id = fi.contact_id AND m.direction = 'out'
-                 AND m.sent_at >= fi.first_in_at
-                 AND m.sent_at <= fi.first_in_at + :hours * interval '1 hour'
-           ) AS is_answered
-    FROM first_in fi
-)
-SELECT count(DISTINCT a.contact_id) AS cold
-FROM answered a
-JOIN core.fct_deal d ON d.contact_id = a.contact_id AND d.status = 'open'
-WHERE a.is_answered = false
-  AND a.first_in_at < now() - :hours * interval '1 hour'
+# Свежесть данных для футера «Данные на ЧЧ:ММ».
+DATA_FRESHNESS = """
+SELECT max(last_run_at) AS last_success_at
+  FROM etl.sync_state
+ WHERE last_run_status = 'success'
 """

@@ -1,0 +1,22 @@
+[Unit]
+Description=BHS AI — синхронизация коммерции (amoCRM + Meta → DWH)
+Documentation=file:///opt/bhs-ai/deploy/systemd/README.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=bhs
+WorkingDirectory=/opt/bhs-ai/backend
+EnvironmentFile=/opt/bhs-ai/.env
+ExecStart=/opt/bhs-ai/backend/.venv/bin/python -m scripts.run_etl
+
+# Ненулевой код возврата = сбой синхронизации. Не глушить: «тихий успех» —
+# худший режим ETL, дашборд продолжит показывать вчерашние числа как сегодняшние.
+SuccessExitStatus=0
+# Перекрытие прогонов защищено advisory-lock в самом ETL, но таймаут нужен,
+# чтобы зависший на сети прогон не держал лок до следующего часа.
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=multi-user.target
