@@ -1,30 +1,30 @@
 {
   "period": {
-    "from": "2026-07-01",
+    "from": "2026-06-01",
     "to": "2026-07-31"
   },
   "occupancy": {
-    "enrolled": 99,
+    "enrolled": 129,
     "capacity": 800,
-    "percent": 12.4,
+    "percent": 16.1,
     "target": 800,
     "matrix": [
       {
         "grade": 8,
         "stream": "kaz",
-        "enrolled": 7,
+        "enrolled": 9,
         "capacity": 100
       },
       {
         "grade": 8,
         "stream": "rus",
-        "enrolled": 3,
+        "enrolled": 7,
         "capacity": 100
       },
       {
         "grade": 9,
         "stream": "kaz",
-        "enrolled": 13,
+        "enrolled": 19,
         "capacity": 100
       },
       {
@@ -36,40 +36,40 @@
       {
         "grade": 10,
         "stream": "kaz",
-        "enrolled": 22,
+        "enrolled": 26,
         "capacity": 100
       },
       {
         "grade": 10,
         "stream": "rus",
-        "enrolled": 12,
+        "enrolled": 16,
         "capacity": 100
       },
       {
         "grade": 11,
         "stream": "kaz",
-        "enrolled": 27,
+        "enrolled": 35,
         "capacity": 100
       },
       {
         "grade": 11,
         "stream": "rus",
-        "enrolled": 8,
+        "enrolled": 10,
         "capacity": 100
       }
     ]
   },
   "kpis": {
     "new_leads": {
-      "count": 3777,
-      "delta_pct": 23.4
+      "count": 8184,
+      "delta_pct": 336.7
     },
     "conversion": {
-      "lead_to_contract_pct": 0.7
+      "lead_to_contract_pct": 1.1
     },
     "ad_spend": {
-      "amount": 6322453.72,
-      "cac": 234164.95
+      "amount": 11852106.4,
+      "cac": 127442.0
     },
     "income": {
       "plan": 0,
@@ -93,72 +93,72 @@
     },
     {
       "stage": "Новая заявка",
-      "count": 1989,
+      "count": 4370,
       "conv_pct": 100.0,
-      "avg_days_in_stage": 0.4,
-      "current_count": 2,
+      "avg_days_in_stage": 0.7,
+      "current_count": 0,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "НДЗ",
-      "count": 812,
-      "conv_pct": 40.8,
-      "avg_days_in_stage": 2.6,
-      "current_count": 659,
+      "count": 2996,
+      "conv_pct": 68.6,
+      "avg_days_in_stage": 8.7,
+      "current_count": 664,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Перезвон",
-      "count": 960,
-      "conv_pct": 48.3,
-      "avg_days_in_stage": 4.8,
-      "current_count": 498,
+      "count": 2274,
+      "conv_pct": 52.0,
+      "avg_days_in_stage": 10.4,
+      "current_count": 572,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Квалифицирован",
-      "count": 512,
-      "conv_pct": 25.7,
-      "avg_days_in_stage": 6.4,
-      "current_count": 378,
+      "count": 1078,
+      "conv_pct": 24.7,
+      "avg_days_in_stage": 12.1,
+      "current_count": 498,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Встреча назначена",
-      "count": 193,
-      "conv_pct": 9.7,
-      "avg_days_in_stage": 4.4,
-      "current_count": 81,
+      "count": 334,
+      "conv_pct": 7.6,
+      "avg_days_in_stage": 5.6,
+      "current_count": 77,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Встреча подтверждена",
-      "count": 45,
-      "conv_pct": 2.3,
-      "avg_days_in_stage": 1.7,
-      "current_count": 5,
+      "count": 104,
+      "conv_pct": 2.4,
+      "avg_days_in_stage": 2.1,
+      "current_count": 4,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Переназначить встречу",
-      "count": 57,
-      "conv_pct": 2.9,
-      "avg_days_in_stage": 4.3,
+      "count": 133,
+      "conv_pct": 3.0,
+      "avg_days_in_stage": 8.6,
       "current_count": 27,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Встреча проведена/КП",
-      "count": 72,
-      "conv_pct": 3.6,
-      "avg_days_in_stage": 2.8,
+      "count": 126,
+      "conv_pct": 2.9,
+      "avg_days_in_stage": 3.9,
       "current_count": 33,
       "is_won": false,
       "is_lost": false
@@ -166,63 +166,63 @@
     {
       "stage": "БЫЛ НА ДОД",
       "count": 18,
-      "conv_pct": 0.9,
-      "avg_days_in_stage": 1.9,
+      "conv_pct": 0.4,
+      "avg_days_in_stage": 2.1,
       "current_count": 17,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Игнор после встречи",
-      "count": 2,
+      "count": 5,
       "conv_pct": 0.1,
-      "avg_days_in_stage": 1.9,
+      "avg_days_in_stage": 0.9,
       "current_count": 0,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Принимает решение/ДОЖИМ",
-      "count": 95,
-      "conv_pct": 4.8,
+      "count": 192,
+      "conv_pct": 4.4,
       "avg_days_in_stage": 7.8,
-      "current_count": 57,
+      "current_count": 56,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Договор отправлен",
-      "count": 14,
-      "conv_pct": 0.7,
-      "avg_days_in_stage": 2.7,
-      "current_count": 5,
+      "count": 45,
+      "conv_pct": 1.0,
+      "avg_days_in_stage": 4.0,
+      "current_count": 6,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Предоплата",
-      "count": 13,
-      "conv_pct": 0.7,
-      "avg_days_in_stage": 5.9,
-      "current_count": 14,
+      "count": 34,
+      "conv_pct": 0.8,
+      "avg_days_in_stage": 6.6,
+      "current_count": 17,
       "is_won": false,
       "is_lost": false
     },
     {
       "stage": "Успешно реализовано",
-      "count": 43,
-      "conv_pct": 2.2,
-      "avg_days_in_stage": 9.0,
-      "current_count": 84,
+      "count": 102,
+      "conv_pct": 2.3,
+      "avg_days_in_stage": 24.1,
+      "current_count": 124,
       "is_won": true,
       "is_lost": false
     },
     {
       "stage": "Закрыто и не реализовано",
-      "count": 3494,
-      "conv_pct": 175.7,
-      "avg_days_in_stage": 10.4,
-      "current_count": 3952,
+      "count": 5678,
+      "conv_pct": 129.9,
+      "avg_days_in_stage": 14.6,
+      "current_count": 6260,
       "is_won": false,
       "is_lost": true
     }
@@ -231,8 +231,13 @@
   "alerts": [
     {
       "type": "cold_lead",
-      "count": 41,
-      "text": "41 лидов без движения дольше 4 ч"
+      "count": 51,
+      "text": "51 лидов без движения дольше 4 ч"
+    },
+    {
+      "type": "incomplete_deal",
+      "count": 7,
+      "text": "7 оплаченных сделок без класса/языка/ФИО ученика"
     }
   ]
 }

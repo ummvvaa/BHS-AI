@@ -1,0 +1,89 @@
+{
+  "incomplete_won": [
+    {
+      "lead_id": 23547341,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/23547341",
+      "pipeline": "ДОД 11.07",
+      "amount": 350000.0,
+      "manager": "Менеджер Л",
+      "closed_at": "2026-07-12",
+      "missing": [
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24167579,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24167579",
+      "pipeline": "ДОД 29.06",
+      "amount": 350000.0,
+      "manager": "Менеджер Б",
+      "closed_at": "2026-06-30",
+      "missing": [
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24423157,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24423157",
+      "pipeline": "ДОД 29.06",
+      "amount": 350000.0,
+      "manager": "Менеджер Г",
+      "closed_at": "2026-07-20",
+      "missing": [
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24164081,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24164081",
+      "pipeline": "ДОД 29.06",
+      "amount": 180000.0,
+      "manager": "Менеджер Е",
+      "closed_at": "2026-06-30",
+      "missing": [
+        "язык обучения",
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24437695,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24437695",
+      "pipeline": "ДОД 11.07",
+      "amount": 50000.0,
+      "manager": "Менеджер К",
+      "closed_at": "2026-07-11",
+      "missing": [
+        "класс",
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24417085,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24417085",
+      "pipeline": "ДОД 11.07",
+      "amount": 0.0,
+      "manager": "Менеджер З",
+      "closed_at": "2026-07-20",
+      "missing": [
+        "ФИО ученика"
+      ]
+    },
+    {
+      "lead_id": 24445019,
+      "url": "https://betaschoolkz.amocrm.ru/leads/detail/24445019",
+      "pipeline": "ДОД 21.07",
+      "amount": 0.0,
+      "manager": "Менеджер З",
+      "closed_at": "2026-07-20",
+      "missing": [
+        "ФИО ученика"
+      ]
+    }
+  ],
+  "count": 7,
+  "checked_at": "2026-07-23T12:35:39Z",
+  "period": {
+    "from": "2026-06-01",
+    "to": "2026-07-31"
+  }
+}
