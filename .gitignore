@@ -35,3 +35,4 @@ untagged_leads.csv
 .env.bak
 *.bak
 won_incomplete.csv
+docker-compose.override.yml
